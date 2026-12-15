@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhansathi Guide — Digital Financial Literacy AI Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Dhansathi Guide AI</h1>
+        <p class="text-xs text-blue-200">Powered by IBM watsonx Orchestrate & RAG (RBI • NPCI • NCFE)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="langSelect" class="text-xs text-blue-200">Language:</label>
+        <select id="langSelect" class="bg-blue-800 text-white text-sm rounded px-3 py-1.5 border border-blue-700">
+          <option value="English">English</option>
+          <option value="Hindi">हिन्दी (Hindi)</option>
+          <option value="Hinglish">Hinglish</option>
+          <option value="Bengali">বাংলা (Bengali)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
+    <!-- Left Column: Quick Scenarios & Calculators -->
+    <div class="space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="font-semibold text-sm text-slate-700 mb-3">Quick Financial Literacy Prompts</h2>
+        <div class="space-y-2">
+          <button onclick="sendQuickPrompt('How do I send money safely via UPI, and what QR scams should I avoid?')"
+            class="w-full text-left text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 p-2.5 rounded-lg transition">
+            🛡️ Safe UPI & QR Scam Protection
+          </button>
+          <button onclick="sendQuickPrompt('What is a safe interest rate for a personal loan? I earn ₹25,000/month and was offered 28% interest.')"
+            class="w-full text-left text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 p-2.5 rounded-lg transition">
+            📊 Check Safe Loan Interest Rate
+          </button>
+          <button onclick="sendQuickPrompt('Help me plan a monthly budget for a ₹30,000 salary in a semi-urban city.')"
+            class="w-full text-left text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 p-2.5 rounded-lg transition">
+            💰 Personalized 50-30-20 Budget
+          </button>
+          <button onclick="sendQuickPrompt('Koi mujhe WhatsApp pe KYC update link bhej kar OTP maang raha hai. Kya karun?')"
+            class="w-full text-left text-xs bg-rose-50 hover:bg-rose-100 text-rose-900 p-2.5 rounded-lg transition">
+            🚨 Hindi/Hinglish Fraud Helpline Check
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-xs text-amber-900 space-y-1">
+        <p class="font-semibold">⚠️ Anti-Fraud Golden Rules</p>
+        <p>• Never enter your UPI PIN to <strong>receive</strong> money.</p>
+        <p>• Never share OTP, PIN, CVV, or bank passwords.</p>
+        <p>• Report cyber fraud immediately at <strong>1930</strong> or <strong>cybercrime.gov.in</strong>.</p>
+      </div>
+    </div>
+
+    <!-- Right Column: Chat Window -->
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-[540px]">
+      <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3">
+        <div class="bg-blue-50 text-slate-800 p-3.5 rounded-xl max-w-[85%] text-sm">
+          <p class="font-semibold text-blue-900 mb-1">Dhansathi Guide</p>
+          <p>Namaste! Ask me anything in English, Hindi, Hinglish, or Bengali about using UPI safely, spotting online scams, checking fair loan interest rates, or managing your monthly budget.</p>
+        </div>
+      </div>
+
+      <form id="chatForm" class="p-3 border-t border-slate-200 flex gap-2">
+        <input id="userInput" type="text" required
+          placeholder="Ask about UPI, loans, scams, or budgeting..."
+          class="flex-1 border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        <button type="submit"
+          class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-medium px-5 py-2 rounded-lg transition">
+          Send
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "http://localhost:8000/chat";
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+    const langSelect = document.getElementById("langSelect");
+
+    function appendMessage(sender, text, isUser = false, source = "") {
+      const wrapper = document.createElement("div");
+      wrapper.className = isUser ? "flex justify-end" : "flex justify-start";
+
+      const bubble = document.createElement("div");
+      bubble.className = isUser
+        ? "bg-blue-900 text-white p-3.5 rounded-xl max-w-[80%] text-sm"
+        : "bg-slate-100 text-slate-800 p-3.5 rounded-xl max-w-[85%] text-sm whitespace-pre-line";
+
+      bubble.innerHTML = `<p class="font-semibold text-xs mb-1 ${isUser ? "text-blue-200" : "text-blue-900"}">${sender}</p><p>${text}</p>`;
+      if (source && !isUser) {
+        bubble.innerHTML += `<p class="text-[11px] text-slate-500 mt-2">Source: ${source}</p>`;
+      }
+
+      wrapper.appendChild(bubble);
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      appendMessage("You", text, true);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, language: langSelect.value })
+        });
+        const data = await res.json();
+        appendMessage("Dhansathi Guide", data.reply, false, data.source);
+      } catch (err) {
+        appendMessage("Dhansathi Guide", "Could not reach backend server. Start FastAPI with: uvicorn main:app --reload", false);
+      }
+    }
+
+    function sendQuickPrompt(promptText) {
+      sendMessage(promptText);
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+      userInput.value = "";
+      sendMessage(text);
+    });
+  </script>
+</body>
+</html>
